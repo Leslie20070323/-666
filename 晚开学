@@ -1,0 +1,894 @@
+
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>简约养猫小游戏</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            overflow-x: hidden;
+            touch-action: manipulation;
+        }
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-top: 20px;
+        }
+        .cat-name {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #5a6c84;
+        }
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-bottom: 20px;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        .stat-value {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+        }
+        .limit-info {
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 20px;
+        }
+        .cat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            margin-bottom: 30px;
+        }
+        .cat-emoji {
+            font-size: 80px;
+            cursor: pointer;
+            transition: transform 0.2s ease;
+            position: relative;
+        }
+        .cat-emoji:active {
+            transform: scale(1.1);
+        }
+        .cat-speech {
+            background: white;
+            padding: 15px;
+            border-radius: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            max-width: 250px;
+            text-align: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .cat-speech::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 10px 0;
+            border-style: solid;
+            border-color: white transparent;
+        }
+        .effect {
+            position: absolute;
+            font-size: 16px;
+            color: #ff6b81;
+            animation: float-up 1s ease-out forwards;
+            pointer-events: none;
+        }
+        @keyframes float-up {
+            0% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            min-width: 100px;
+        }
+        .btn-primary {
+            background: #4a6fa5;
+            color: white;
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .btn:active {
+            transform: translateY(0);
+        }
+        .mailbox {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+            z-index: 100;
+        }
+        .mail-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background: #ff6b81;
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 20px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+        .modal h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #4a6fa5;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+            color: #555;
+        }
+        .input-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+        .input-group input:focus {
+            outline: none;
+            border-color: #4a6fa5;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        .item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-color: #4a6fa5;
+        }
+        .item.active {
+            border-color: #4a6fa5;
+            background: #e3f2fd;
+        }
+        .item-price {
+            font-size: 14px;
+            color: #ff6b81;
+            font-weight: bold;
+            margin-top: 5px;
+        }
+        .item-stock {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        .message {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #4a6fa5;
+        }
+        .mail-list {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+        .mail-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 10px;
+            position: relative;
+        }
+        .mail-date {
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 10px;
+        }
+        .mail-content {
+            font-size: 14px;
+            line-height: 1.4;
+        }
+        .mail-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: #ff6b81;
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+        .dialog-options {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .dialog-option {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border: 2px solid transparent;
+        }
+        .dialog-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            border-color: #4a6fa5;
+        }
+        .dialog-response {
+            background: #e8f5e8;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 4px solid #28a745;
+        }
+        .footer {
+            text-align: center;
+            margin-top: auto;
+            padding-bottom: 20px;
+        }
+        .reset-btn {
+            background: #6c757d;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 12px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        .hidden {
+            display: none;
+        }
+        @media (max-width: 480px) {
+            .cat-emoji {
+                font-size: 60px;
+            }
+            .stats {
+                gap: 20px;
+            }
+            .controls {
+                flex-wrap: wrap;
+            }
+            .btn {
+                min-width: 80px;
+                font-size: 12px;
+                padding: 10px 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="cat-name" id="catName">咪咪</div>
+            <div class="stats">
+                <div class="stat-item">
+                    <div class="stat-label">亲密度</div>
+                    <div class="stat-value" id="affection">0</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">货币</div>
+                    <div class="stat-value" id="currency">0</div>
+                </div>
+            </div>
+            <div class="limit-info" id="limitInfo">今日剩余: 亲密度20, 货币40</div>
+        </div>
+        <div class="cat-container" onclick="petCat()">
+            <div class="cat-speech" id="catSpeech" class="hidden"></div>
+            <div class="cat-emoji" id="catEmoji">(^｡>∀<｡^)</div>
+            <div id="effectsContainer"></div>
+        </div>
+        <div class="controls">
+            <button class="btn btn-primary" onclick="openStore()">商店</button>
+            <button class="btn btn-secondary" onclick="openFeed()">投喂</button>
+            <button class="btn btn-success" onclick="openDialog()">💬 聊天</button>
+        </div>
+        <div class="footer">
+            <button class="reset-btn" onclick="resetData()">重置数据</button>
+        </div>
+    </div>
+    <div class="mailbox" onclick="openMailbox()">
+        📬
+        <div class="mail-count" id="mailCount">0</div>
+    </div>
+    <!-- 取名模态框 -->
+    <div class="modal" id="nameModal">
+        <div class="modal-content">
+            <h2>给小猫取个名字吧</h2>
+            <div class="input-group">
+                <label for="nameInput">名字</label>
+                <input type="text" id="nameInput" value="咪咪" maxlength="10">
+            </div>
+            <div style="text-align: center;">
+                <button class="btn btn-primary" onclick="confirmName()">确认</button>
+            </div>
+        </div>
+    </div>
+    <!-- 商店模态框 -->
+    <div class="modal" id="storeModal" class="hidden">
+        <div class="modal-content">
+            <h2>商店</h2>
+            <div class="message" id="storeMessage"></div>
+            <div class="input-group">
+                <label>当前货币: <span id="storeCurrency">0</span>✿</label>
+            </div>
+            <h3>装扮</h3>
+            <div class="grid" id="decorationsGrid"></div>
+            <h3>食物</h3>
+            <div class="grid" id="foodGrid"></div>
+            <div style="text-align: center;">
+                <button class="btn btn-secondary" onclick="closeStore()">关闭</button>
+            </div>
+        </div>
+    </div>
+    <!-- 投喂模态框 -->
+    <div class="modal" id="feedModal" class="hidden">
+        <div class="modal-content">
+            <h2>投喂</h2>
+            <div class="message" id="feedMessage"></div>
+            <div class="grid" id="feedGrid"></div>
+            <div style="text-align: center;">
+                <button class="btn btn-secondary" onclick="closeFeed()">关闭</button>
+            </div>
+        </div>
+    </div>
+    <!-- 信箱模态框 -->
+    <div class="modal" id="mailboxModal" class="hidden">
+        <div class="modal-content">
+            <h2>信箱</h2>
+            <div class="message" id="mailMessage"></div>
+            <div class="mail-list" id="mailList"></div>
+            <div style="text-align: center;">
+                <button class="btn btn-secondary" onclick="closeMailbox()">关闭</button>
+                <button class="btn btn-primary" onclick="clearAllMail()" style="margin-left: 10px;">清空所有</button>
+            </div>
+        </div>
+    </div>
+    <!-- 聊天模态框 -->
+    <div class="modal" id="dialogModal" class="hidden">
+        <div class="modal-content">
+            <h2>与小猫聊天</h2>
+            <div class="message" id="dialogMessage">有什么话想跟 <span id="dialogCatName">咪咪</span> 讲吗？</div>
+            <div class="dialog-options" id="dialogOptions"></div>
+            <div class="dialog-response" id="dialogResponse" class="hidden"></div>
+            <div style="text-align: center;">
+                <button class="btn btn-secondary" onclick="closeDialog()">关闭</button>
+            </div>
+        </div>
+    </div>
+    <script>
+        // 数据存储键
+        const STORAGE_KEY = 'simpleCatGame';
+        // 颜文字表情库
+        const CAT_EMOJIS = [
+            '(^｡>∀<｡^)',
+            '(^๑´∀`๑^)',
+            '(^ᴗˬᴗ^*)',
+            'ᶻz ₍^_ ̫ _^₎',
+            '（^◦`꒳´◦^）',
+            '(^｡ì _ í｡^)',
+            '( ^-ωก^）',
+            '(´ . .̫ . `)',
+            '( ^´•̥̥̥ω•̥̥̥` ^)',
+            '(=^･ω･^=)',
+            '(>^ω^<)'
+        ];
+        // 话语库（触摸时随机回复）
+        const CAT_SPEECHES = [
+            '喵～今天也要开心哦！',
+            '你摸摸我，我好幸福呀～',
+            '再摸一下嘛～',
+            '喵喵！最喜欢你啦！',
+            '今天天气真好，和我一起玩呀～',
+            '呼噜呼噜，你真好～',
+            '我想一直和你在一起～',
+            '谢谢你陪我～',
+            '喵呜～好舒服～',
+            '你是世界上最好的主人！'
+        ];
+        // 信件内容库
+        const MAIL_CONTENTS = [
+            '亲爱的主人，今天我在窗边晒太阳，看到了一只蝴蝶。它飞得好漂亮，就像你一样。谢谢你每天陪我，我好幸福。期待明天和你一起玩！',
+            '主人，谢谢你给我买的小鱼干，真的好好吃！我今天玩了一整天的毛线球，现在有点累了。但想到你会回家，我就很开心。',
+            '亲爱的主人，今天我做了一个梦，梦到我们一起在草地上奔跑。你追着我，我追着蝴蝶。那真是一个美好的梦，希望有一天能实现。',
+            '主人，你最近工作一定很辛苦吧？记得要好好休息哦。我会一直在家里等你，给你一个温暖的拥抱。爱你哟～',
+            '今天我看到了一只小鸟，它在窗外唱歌。我也想唱歌给你听，可是我只会喵喵叫。不过没关系，你应该能听懂我的心意吧？',
+            '主人，谢谢你每天都陪我玩。我知道你很忙，但你总是抽出时间来陪我，我真的很感动。我会永远爱你的！',
+            '今天天气变冷了，我蜷缩在沙发上。突然想起你温暖的手，那是世界上最舒服的地方。期待你回家，给我一个大大的拥抱。',
+            '主人，我今天学会了一个新技能！我可以跳到桌子上了！虽然摔了几次，但我没有放弃。就像你教我的，要坚持不放弃。'
+        ];
+        // 对话回复库
+        const DIALOG_RESPONSES = {
+            '事业': [
+                '喵～事业就像捉老鼠，耐心+专注，你一定能抓到最大的那只！记得休息哦～',
+                '工作再忙也要照顾好自己，就像我每天都会好好吃饭一样。你是最棒的！',
+                '事业上的困难就像毛线球，有时候会缠住，但只要慢慢拆，总会理清的。相信自己！',
+                '每一份努力都会有回报，就像我每天努力卖萌，你就会给我好吃的一样～',
+                '不要太辛苦啦，偶尔放松一下，像我一样晒晒太阳，心情会好很多哦！'
+            ],
+            '爱情': [
+                '爱情要像晒太阳一样，温暖又自然。你值得被好好珍惜，呼噜呼噜～',
+                '真正的爱情就像我对你的爱，单纯而持久。不要着急，对的人总会出现的。',
+                '爱情里最重要的是真诚，就像我总是真诚地对你撒娇一样。',
+                '两个人在一起就要像我和你一样，互相陪伴，互相温暖。',
+                '爱情不是轰轰烈烈，而是平平淡淡的陪伴。就像我每天在你身边一样。'
+            ],
+            '生活': [
+                '生活就像毛线球，有时候会缠住，但只要慢慢拆，总会变成温暖的围巾呀！',
+                '生活中的小确幸就像我每天吃到小鱼干一样，简单而美好。',
+                '不管生活有多难，记得回家还有我在等你，给你一个温暖的拥抱。',
+                '生活需要偶尔的小惊喜，就像我偶尔会给你带回一只死老鼠一样（虽然你可能不喜欢）。',
+                '生活就像猫薄荷，有时候会让人兴奋，有时候会让人平静，都是美好的体验。'
+            ],
+            '梦想': [
+                '梦想就像我想吃到天上的月亮一样，虽然遥远，但想一想就很美好。',
+                '不要放弃你的梦想，就像我永远不会放弃追逐激光笔一样！',
+                '梦想需要坚持，就像我每天坚持等你回家一样。',
+                '每一个小目标的实现都是向梦想靠近一步，就像我每天学会一个新技能一样。',
+                '梦想是用来追的，不是用来想的。就像我追蝴蝶一样，虽然不一定能追到，但过程很开心。'
+            ],
+            '学业': [
+                '学习就像我学抓老鼠一样，需要不断练习，才能越来越厉害！',
+                '不要着急，知识是一点点积累的，就像我每天长大一点一样。',
+                '学习累了就休息一下，像我一样打个盹，醒来后会更有精神的。',
+                '每一次进步都值得庆祝，就像我第一次跳到桌子上一样，值得骄傲！',
+                '学习的过程可能会有点苦，但结果会很甜，就像我吃到小鱼干一样。'
+            ]
+        };
+        // 商店物品
+        const STORE_ITEMS = {
+            decorations: [
+                { id: 'crown', name: '小皇冠', emoji: '👑', price: 50, type: 'decoration' },
+                { id: 'bow', name: '蝴蝶结', emoji: '🎀', price: 50, type: 'decoration' },
+                { id: 'scarf', name: '小围巾', emoji: '🧣', price: 50, type: 'decoration' }
+            ],
+            food: [
+                { id: 'fish', name: '小鱼干', price: 15, type: 'food' },
+                { id: 'can', name: '猫罐头', price: 25, type: 'food' },
+                { id: 'strawberry', name: '魔法草莓', price: 20, type: 'food' }
+            ]
+        };
+        // 游戏数据
+        let gameData = {
+            catName: '咪咪',
+            affection: 0,
+            currency: 0,
+            dailyAffection: 0,
+            dailyCurrency: 0,
+            lastLogin: '',
+            decoration: null,
+            food: {
+                fish: 0,
+                can: 0,
+                strawberry: 0
+            },
+            mail: [],
+            mailId: 0
+        };
+        // 触摸冷却
+        let isCooling = false;
+        // 初始化
+        function init() {
+            loadData();
+            checkLoginReward();
+            updateUI();
+        }
+        // 加载数据
+        function loadData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                gameData = JSON.parse(saved);
+            } else {
+                // 首次打开，显示取名模态框
+                document.getElementById('nameModal').classList.remove('hidden');
+            }
+        }
+        // 保存数据
+        function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(gameData));
+        }
+        // 确认名字
+        function confirmName() {
+            const name = document.getElementById('nameInput').value.trim() || '咪咪';
+            gameData.catName = name;
+            saveData();
+            document.getElementById('nameModal').classList.add('hidden');
+            updateUI();
+        }
+        // 检查登录奖励
+        function checkLoginReward() {
+            const today = new Date().toDateString();
+            if (gameData.lastLogin !== today) {
+                // 新的一天，重置每日上限
+                gameData.dailyAffection = 0;
+                gameData.dailyCurrency = 0;
+                gameData.lastLogin = today;
+                
+                // 赠送登录奖励
+                gameData.affection += 5;
+                gameData.currency += 10;
+                
+                showEffect('登录奖励: ♥+5 ✿+10');
+                saveData();
+            }
+        }
+        // 更新UI
+        function updateUI() {
+            document.getElementById('catName').textContent = gameData.catName;
+            document.getElementById('affection').textContent = gameData.affection + '♥';
+            document.getElementById('currency').textContent = gameData.currency + '✿';
+            document.getElementById('limitInfo').textContent = `今日剩余: 亲密度${Math.max(0, 20 - gameData.dailyAffection)}♥, 货币${Math.max(0, 40 - gameData.dailyCurrency)}✿`;
+            document.getElementById('mailCount').textContent = gameData.mail.length;
+        }
+        // 触摸小猫
+        function petCat() {
+            if (isCooling) return;
+            isCooling = true;
+            // 切换颜文字
+            const randomEmoji = CAT_EMOJIS[Math.floor(Math.random() * CAT_EMOJIS.length)];
+            document.getElementById('catEmoji').textContent = randomEmoji;
+            // 显示随机话语
+            const randomSpeech = CAT_SPEECHES[Math.floor(Math.random() * CAT_SPEECHES.length)];
+            const speechElement = document.getElementById('catSpeech');
+            speechElement.textContent = randomSpeech;
+            speechElement.classList.remove('hidden');
+            
+            // 3秒后隐藏话语
+            setTimeout(() => {
+                speechElement.classList.add('hidden');
+            }, 3000);
+            // 增加亲密度和货币（受每日上限限制）
+            const affectionGain = Math.min(1, 20 - gameData.dailyAffection);
+            const currencyGain = Math.min(2, 40 - gameData.dailyCurrency);
+            
+            if (affectionGain > 0 || currencyGain > 0) {
+                gameData.affection += affectionGain;
+                gameData.currency += currencyGain;
+                gameData.dailyAffection += affectionGain;
+                gameData.dailyCurrency += currencyGain;
+                
+                showEffect(`♥+${affectionGain} ✿+${currencyGain}`);
+                saveData();
+                updateUI();
+            }
+            // 0.5秒冷却
+            setTimeout(() => {
+                isCooling = false;
+            }, 500);
+        }
+        // 显示效果
+        function showEffect(text) {
+            const container = document.getElementById('effectsContainer');
+            const effect = document.createElement('div');
+            effect.className = 'effect';
+            effect.textContent = text;
+            effect.style.left = `${Math.random() * 200 - 100}px`;
+            container.appendChild(effect);
+            setTimeout(() => {
+                effect.remove();
+            }, 1000);
+        }
+        // 打开商店
+        function openStore() {
+            document.getElementById('storeCurrency').textContent = gameData.currency;
+            document.getElementById('storeMessage').textContent = '';
+            
+            // 渲染装扮
+            const decorationsGrid = document.getElementById('decorationsGrid');
+            decorationsGrid.innerHTML = '';
+            STORE_ITEMS.decorations.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'item';
+                if (gameData.decoration === item.id) {
+                    itemElement.classList.add('active');
+                }
+                itemElement.innerHTML = `
+                    <div style="font-size: 24px;">${item.emoji}</div>
+                    <div>${item.name}</div>
+                    <div class="item-price">${item.price}✿</div>
+                `;
+                itemElement.onclick = () => buyItem(item);
+                decorationsGrid.appendChild(itemElement);
+            });
+            // 渲染食物
+            const foodGrid = document.getElementById('foodGrid');
+            foodGrid.innerHTML = '';
+            STORE_ITEMS.food.forEach(item => {
+                const itemElement = document.createElement('div');
+                itemElement.className = 'item';
+                itemElement.innerHTML = `
+                    <div>${item.name}</div>
+                    <div class="item-price">${item.price}✿</div>
+                    <div class="item-stock">库存: ${gameData.food[item.id] || 0}</div>
+                `;
+                itemElement.onclick = () => buyItem(item);
+                foodGrid.appendChild(itemElement);
+            });
+            document.getElementById('storeModal').classList.remove('hidden');
+        }
+        // 关闭商店
+        function closeStore() {
+            document.getElementById('storeModal').classList.add('hidden');
+        }
+        // 购买物品
+        function buyItem(item) {
+            if (gameData.currency < item.price) {
+                document.getElementById('storeMessage').textContent = '货币不足！';
+                return;
+            }
+            gameData.currency -= item.price;
+            if (item.type === 'decoration') {
+                gameData.decoration = item.id;
+                document.getElementById('storeMessage').textContent = `购买成功！${item.emoji}${item.name}`;
+            } else if (item.type === 'food') {
+                gameData.food[item.id] = (gameData.food[item.id] || 0) + 1;
+                document.getElementById('storeMessage').textContent = `购买成功！${item.name} +1`;
+            }
+            saveData();
+            updateUI();
+            openStore(); // 刷新商店
+        }
+        // 打开投喂
+        function openFeed() {
+            document.getElementById('feedMessage').textContent = '';
+            
+            const feedGrid = document.getElementById('feedGrid');
+            feedGrid.innerHTML = '';
+            
+            let hasFood = false;
+            STORE_ITEMS.food.forEach(item => {
+                const stock = gameData.food[item.id] || 0;
+                if (stock > 0) {
+                    hasFood = true;
+                    const itemElement = document.createElement('div');
+                    itemElement.className = 'item';
+                    itemElement.innerHTML = `
+                        <div>${item.name}</div>
+                        <div class="item-stock">库存: ${stock}</div>
+                    `;
+                    itemElement.onclick = () => feedCat(item);
+                    feedGrid.appendChild(itemElement);
+                }
+            });
+            if (!hasFood) {
+                document.getElementById('feedMessage').textContent = '没有食物了，去商店购买吧！';
+            }
+            document.getElementById('feedModal').classList.remove('hidden');
+        }
+        // 关闭投喂
+        function closeFeed() {
+            document.getElementById('feedModal').classList.add('hidden');
+        }
+        // 投喂小猫
+        function feedCat(item) {
+            if ((gameData.food[item.id] || 0) <= 0) return;
+            // 消耗食物
+            gameData.food[item.id]--;
+            // 增加亲密度（受每日上限限制）
+            const affectionGain = Math.min(3, 20 - gameData.dailyAffection);
+            if (affectionGain > 0) {
+                gameData.affection += affectionGain;
+                gameData.dailyAffection += affectionGain;
+                showEffect(`♥+${affectionGain}`);
+            }
+            // 30%概率获得信件
+            if (Math.random() < 0.3) {
+                const mailContent = MAIL_CONTENTS[Math.floor(Math.random() * MAIL_CONTENTS.length)];
+                const mail = {
+                    id: gameData.mailId++,
+                    date: new Date().toLocaleDateString(),
+                    content: mailContent
+                };
+                gameData.mail.unshift(mail); // 添加到开头
+                document.getElementById('feedMessage').textContent = '获得了小猫的信！';
+            } else {
+                document.getElementById('feedMessage').textContent = '小猫吃得很开心！';
+            }
+            saveData();
+            updateUI();
+            openFeed(); // 刷新投喂界面
+        }
+        // 打开信箱
+        function openMailbox() {
+            document.getElementById('mailMessage').textContent = '';
+            
+            const mailList = document.getElementById('mailList');
+            mailList.innerHTML = '';
+            
+            if (gameData.mail.length === 0) {
+                document.getElementById('mailMessage').textContent = '信箱是空的，投喂小猫可能会收到信哦！';
+            } else {
+                gameData.mail.forEach(mail => {
+                    const mailElement = document.createElement('div');
+                    mailElement.className = 'mail-item';
+                    mailElement.innerHTML = `
+                        <div class="mail-date">${mail.date}</div>
+                        <div class="mail-content">${mail.content}</div>
+                        <button class="mail-delete" onclick="deleteMail(${mail.id})">&times;</button>
+                    `;
+                    mailList.appendChild(mailElement);
+                });
+            }
+            document.getElementById('mailboxModal').classList.remove('hidden');
+        }
+        // 关闭信箱
+        function closeMailbox() {
+            document.getElementById('mailboxModal').classList.add('hidden');
+        }
+        // 删除信件
+        function deleteMail(id) {
+            gameData.mail = gameData.mail.filter(mail => mail.id !== id);
+            saveData();
+            updateUI();
+            openMailbox(); // 刷新信箱
+        }
+        // 清空所有信件
+        function clearAllMail() {
+            if (confirm('确定要清空所有信件吗？')) {
+                gameData.mail = [];
+                saveData();
+                updateUI();
+                openMailbox(); // 刷新信箱
+            }
+        }
+        // 打开聊天
+        function openDialog() {
+            document.getElementById('dialogCatName').textContent = gameData.catName;
+            document.getElementById('dialogMessage').classList.remove('hidden');
+            document.getElementById('dialogResponse').classList.add('hidden');
+            
+            const dialogOptions = document.getElementById('dialogOptions');
+            dialogOptions.innerHTML = '';
+            
+            Object.keys(DIALOG_RESPONSES).forEach(key => {
+                const optionElement = document.createElement('div');
+                optionElement.className = 'dialog-option';
+                optionElement.textContent = key;
+                optionElement.onclick = () => handleDialog(key);
+                dialogOptions.appendChild(optionElement);
+            });
+            document.getElementById('dialogModal').classList.remove('hidden');
+        }
+        // 关闭聊天
+        function closeDialog() {
+            document.getElementById('dialogModal').classList.add('hidden');
+        }
+        // 处理对话
+        function handleDialog(topic) {
+            // 切换颜文字
+            const randomEmoji = CAT_EMOJIS[Math.floor(Math.random() * CAT_EMOJIS.length)];
+            document.getElementById('catEmoji').textContent = randomEmoji;
+            // 显示回复
+            const responses = DIALOG_RESPONSES[topic];
+            const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+            
+            document.getElementById('dialogMessage').classList.add('hidden');
+            const responseElement = document.getElementById('dialogResponse');
+            responseElement.textContent = randomResponse;
+            responseElement.classList.remove('hidden');
+        }
+        // 重置数据
+        function resetData() {
+            if (confirm('确定要重置所有数据吗？')) {
+                localStorage.removeItem(STORAGE_KEY);
+                location.reload();
+            }
+        }
+        // 页面加载完成后初始化
+        window.onload = init;
+    </script>
+</body>
+</html>
